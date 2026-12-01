@@ -10,6 +10,9 @@ dependencies = [
     "ruff==0.17.6",
 ]
 
+[tool.ruff]
+target-version = "py315"
+
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
@@ -90,6 +93,12 @@ ignore = [
     "UP031",
     "UP035",
     "UP040",
+
+    "CPY001",  # I don't need that
+
+    # I know what I am doing
+    "ISC004",
+    "PLR0917",
 ]
 
 [tool.ruff.lint.isort]
