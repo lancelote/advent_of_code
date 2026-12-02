@@ -28,13 +28,13 @@ def test_robot_example_walk_through():
     cpu = MockComputer()
     robot = Robot(cpu)
 
-    assert robot.direction is Direction.UP
+    assert robot.direction == Direction.UP
     assert robot.coordinates == Coordinates(0, 0)
 
     cpu.stdout.append(1)  # paint white
     cpu.stdout.append(0)  # turn left
 
     robot.step(hull)
-    assert robot.direction is Direction.LEFT
+    assert robot.direction == Direction.LEFT
     assert robot.coordinates == Coordinates(-1, 0)
-    assert hull[Coordinates(0, 0)].color is Color.WHITE
+    assert hull[Coordinates(0, 0)].color == Color.WHITE
