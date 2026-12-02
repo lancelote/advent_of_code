@@ -27,4 +27,4 @@ def solve(task: str) -> int:
             count += 1
         cycles.append(count)
 
-    return int(functools.reduce(math.lcm, cycles))
+    return functools.reduce(math.lcm, cycles)

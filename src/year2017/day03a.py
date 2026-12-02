@@ -16,7 +16,7 @@ def get_circle_number(number: int) -> int:
     # Knowing that let's calculate square root of the given number and round
     # it up, this square root is going to either be item from progression by
     # which all items in the current circle are limited or item - 1
-    square = int(math.ceil(math.sqrt(number)))
+    square = math.ceil(math.sqrt(number))
 
     # item - 1 is an even number so we're going to compensate this
     # by adding 1 to the rounded square root if it's even
