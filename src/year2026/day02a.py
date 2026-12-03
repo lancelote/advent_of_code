@@ -1,6 +1,6 @@
 """2026 - Day 2 Part 1: Fulminating Farmland"""
 
-VIEWPOINTS = {
+WAYPOINTS = {
     "r": 0,
     "o": 1,
     "y": 2,
@@ -17,7 +17,7 @@ def solve(task: str) -> int:
 
     for instruction in task.strip():
         current_pos = distance % MOD
-        target_pos = VIEWPOINTS[instruction]
+        target_pos = WAYPOINTS[instruction]
 
         if current_pos == target_pos:
             distance += MOD
