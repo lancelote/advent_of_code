@@ -19,7 +19,7 @@ def build_connections_dict(task: str) -> dict[int, set[int]]:
     return connections
 
 
-def get_random_angle(connections: dict[int, set[int]]) -> int:
+def get_random_corner(connections: dict[int, set[int]]) -> int:
     for k, v in connections.items():
         if len(v) == 2:
             return k
@@ -27,10 +27,10 @@ def get_random_angle(connections: dict[int, set[int]]) -> int:
     raise ValueError("angle not found")
 
 
-def find_center(angle: int, connections: dict[int, set[int]]) -> int:
-    diagonal_path = [angle]
+def find_center(corner: int, connections: dict[int, set[int]]) -> int:
+    diagonal_path = [corner]
 
-    next_one = angle
+    next_one = corner
     next_two = set[int]()
 
     while True:
@@ -48,6 +48,6 @@ def find_center(angle: int, connections: dict[int, set[int]]) -> int:
 
 def solve(task: str) -> int:
     connections = build_connections_dict(task)
-    angle = get_random_angle(connections)
-    center = find_center(angle, connections)
+    corner = get_random_corner(connections)
+    center = find_center(corner, connections)
     return center
