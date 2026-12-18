@@ -1,17 +1,23 @@
 """2016 - Day 5 Part 1: How About a Nice Game of Chess."""
 
 import hashlib
+from itertools import count
 
 
 def solve(task: str) -> str:
     """Find the secret door password."""
-    i = 0
     password = ""
 
-    while len(password) != 8:
-        next_try = task + str(i)
-        hex_hash = hashlib.md5(next_try.encode("utf-8")).hexdigest()
-        if hex_hash.startswith("00000"):
-            password += hex_hash[5]
-        i += 1
-    return password
+    prefix = hashlib.md5(task.encode())
+
+    for i in count():
+        candidate = prefix.copy()
+        candidate.update(str(i).encode())
+        digest = candidate.digest()
+
+        if digest[0] == 0 and digest[1] == 0 and digest[2] < 16:
+            password += digest.hex()[5]
+            if len(password) == 8:
+                return password
+
+    raise AssertionError("unreachable")
