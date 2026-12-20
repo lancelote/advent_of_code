@@ -1,7 +1,18 @@
 """2015 - Day 4 Part 2: The Ideal Stocking Stuffer."""
 
-from src.year2015.day04a import solve as part_a_solve
+from hashlib import md5
+from itertools import count
 
 
 def solve(task: str) -> int:
-    return part_a_solve(task, zeros=6)
+    prefix_hash = md5(task.encode())
+
+    for i in count():
+        candidate = prefix_hash.copy()
+        candidate.update(str(i).encode())
+        digest = candidate.digest()
+
+        if digest[0] == 0 and digest[1] == 0 and digest[2] == 0:
+            return i
+
+    raise AssertionError("unreachable")
