@@ -24,11 +24,19 @@ def triangulate(light: int, matrix: Matrix, triangle: Triangle) -> tuple[int, in
     bx1, by1 = triangle[b]
     cx1, cy1 = triangle[c]
 
-    order_x0 = [i for _, i in sorted([(ax0, 1), (bx0, 2), (cx0, 3)], key=lambda x: x[0])]
-    order_y0 = [i for _, i in sorted([(ay0, 1), (by0, 2), (cy0, 3)], key=lambda x: x[0])]
+    order_x0 = [
+        i for _, i in sorted([(ax0, 1), (bx0, 2), (cx0, 3)], key=lambda x: x[0])
+    ]
+    order_y0 = [
+        i for _, i in sorted([(ay0, 1), (by0, 2), (cy0, 3)], key=lambda x: x[0])
+    ]
 
-    order_x1 = [i for _, i in sorted([(ax1, 1), (bx1, 2), (cx1, 3)], key=lambda x: x[0])]
-    order_y1 = [i for _, i in sorted([(ay1, 1), (by1, 2), (cy1, 3)], key=lambda x: x[0])]
+    order_x1 = [
+        i for _, i in sorted([(ax1, 1), (bx1, 2), (cx1, 3)], key=lambda x: x[0])
+    ]
+    order_y1 = [
+        i for _, i in sorted([(ay1, 1), (by1, 2), (cy1, 3)], key=lambda x: x[0])
+    ]
 
     if order_x0 == order_x1:
         x1 = ax1 - (ax0 - x0)
