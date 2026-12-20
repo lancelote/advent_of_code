@@ -1,34 +1,33 @@
 """2016 - Day 5 Part 2: How About a Nice Game of Chess."""
 
 import hashlib
-
-
-def print_password(password: list[str]) -> None:
-    """Print current password decipher progress."""
-    line = " ".join(char if char != "" else "x" for char in password)
-    print("Hacking... ", line, end="\r")
+from itertools import count
 
 
 def solve(task: str) -> str:
     """Find the secret door password."""
-    i = 0
     password = [""] * 8
-    print_password(password)
+    to_fill = set(range(8))
 
-    while "" in password:
-        next_try = task + str(i)
-        hex_hash = hashlib.md5(next_try.encode("utf-8")).hexdigest()
-        position_char = hex_hash[5]
-        new_char = hex_hash[6]
+    prefix = hashlib.md5(task.encode())
 
-        try:
-            position = int(position_char)
+    for i in count():
+        candidate = prefix.copy()
+        candidate.update(str(i).encode())
+        digest = candidate.digest()
 
-            if hex_hash.startswith("00000") and password[position] == "":
-                password[position] = new_char
-                print_password(password)
-        except ValueError, IndexError:
-            pass
-        i += 1
-    print()
+        if digest[0] == 0 and digest[1] == 0 and digest[2] < 16:
+            hex_value = digest.hex()
+
+            if "0" <= hex_value[5] < "9":
+                idx = int(hex_value[5])
+                value = hex_value[6]
+
+                if idx in to_fill:
+                    password[idx] = value
+                    to_fill.remove(idx)
+
+                    if not to_fill:
+                        break
+
     return "".join(password)
