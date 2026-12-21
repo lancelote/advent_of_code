@@ -1,5 +1,6 @@
 """2015 - Day 11 Part 2: Corporate Policy."""
 
+import itertools
 from dataclasses import dataclass
 from string import ascii_lowercase
 from typing import Any
@@ -34,7 +35,7 @@ class Number:
 
     @property
     def is_valid(self) -> bool:
-        return not self.has_banned and self.has_two_pairs and self.has_straight
+        return not self.has_banned and self.has_straight and self.has_two_pairs
 
     def incr(self) -> None:
         i = 0
@@ -57,21 +58,14 @@ class Number:
 
     @property
     def has_two_pairs(self) -> bool:
-        pairs = 0
-        used_pair_digits: set[int] = set()
+        seen_pair = -1
 
-        i = 0
-        while i < len(self.data) - 1:
-            if (
-                self.data[i] == self.data[i + 1]
-                and self.data[i] not in used_pair_digits
-            ):
-                pairs += 1
-                used_pair_digits.add(self.data[i])
-                i += 1
-            if pairs == 2:
-                return True
-            i += 1
+        for a, b in itertools.pairwise(self.data):
+            if a == b:
+                if seen_pair != -1 and a != seen_pair:
+                    return True
+                seen_pair = a
+
         return False
 
     @property
