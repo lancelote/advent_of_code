@@ -40,7 +40,9 @@ class Number:
             self.digits.append(1)
 
     def rotate_banned(self):
-        for digit_idx, digit in enumerate(self.digits):
+        for digit_idx in range(len(self.digits), -1, -1):
+            digit = self.digits[digit_idx]
+
             if digit in BANNED:
                 for i in range(digit_idx):
                     self.digits[i] = 0
