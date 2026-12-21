@@ -13,45 +13,35 @@ BANNED = {8, 11, 14}
 
 @dataclass
 class Number:
-    data: list[int]
+    digits: list[int]
 
     @classmethod
     def from_line(cls, line: str) -> Self:
         return cls([TO_INT[x] for x in line][::-1])
 
-    def __str__(self) -> str:
-        return "".join(TO_STR[x] for x in self.data)[::-1]
-
-    def __add__(self, other: Any) -> Self:
-        assert isinstance(other, int)
-        assert other > 0
-
-        for _ in range(other):
-            self.incr()
-            while not self.is_valid:
-                self.incr()
-
-        return self
-
-    @property
-    def is_valid(self) -> bool:
-        return not self.has_banned and self.has_straight and self.has_two_pairs
-
     def incr(self) -> None:
-        i = 0
-        left = 1
+        # TODO: what if first 6 chars has no pair
+        # TODO: what if the first 7 chars has no straight
 
-        while left and i < len(self.data):
-            self.data[i] = (self.data[i] + left) % 26
-            left = self.data[i] == 0
-            i += 1
+        digit_idx = 0
+        carry_over = 1
 
-        if left:
-            self.data.append(1)
+        while carry_over and digit_idx < len(self.digits):
+            digit = (self.digits[digit_idx] + carry_over) % 26
+
+            if digit in BANNED:
+                digit += 1
+
+            self.digits[digit_idx] = digit
+            carry_over = self.digits[digit_idx] == 0
+            digit_idx += 1
+
+        if carry_over:
+            self.digits.append(1)
 
     @property
     def has_banned(self) -> bool:
-        for x in self.data:
+        for x in self.digits:
             if x in BANNED:
                 return True
         return False
@@ -60,7 +50,7 @@ class Number:
     def has_two_pairs(self) -> bool:
         seen_pair = -1
 
-        for a, b in itertools.pairwise(self.data):
+        for a, b in itertools.pairwise(self.digits):
             if a == b:
                 if seen_pair != -1 and a != seen_pair:
                     return True
@@ -70,14 +60,34 @@ class Number:
 
     @property
     def has_straight(self) -> bool:
-        for i in range(len(self.data) - 2):
-            a = self.data[i]
-            b = self.data[i + 1] + 1
-            c = self.data[i + 2] + 2
+        for i in range(len(self.digits) - 2):
+            a = self.digits[i]
+            b = self.digits[i + 1] + 1
+            c = self.digits[i + 2] + 2
 
             if a == b == c:
                 return True
         return False
+
+    def __str__(self) -> str:
+        return "".join(TO_STR[x] for x in self.digits)[::-1]
+
+    def __add__(self, other: Any) -> Self:
+        assert isinstance(other, int)
+        assert other > 0
+
+        while self.has_banned:
+            self.incr()
+
+        if self.has_straight and self.has_two_pairs:
+            return self
+
+        for _ in range(other):
+            self.incr()
+            while not self.has_straight or not self.has_two_pairs:
+                self.incr()
+
+        return self
 
 
 def solve(task: str) -> str:
