@@ -39,6 +39,14 @@ class Number:
         if carry_over:
             self.digits.append(1)
 
+    def rotate_banned(self):
+        for digit_idx, digit in enumerate(self.digits):
+            if digit in BANNED:
+                for i in range(digit_idx):
+                    self.digits[i] = 0
+                self.digits[digit_idx] += 1
+                return
+
     @property
     def has_banned(self) -> bool:
         for x in self.digits:
@@ -76,11 +84,10 @@ class Number:
         assert isinstance(other, int)
         assert other > 0
 
-        while self.has_banned:
-            self.incr()
-
-        if self.has_straight and self.has_two_pairs:
-            return self
+        if self.has_banned:
+            self.rotate_banned()
+            if self.has_straight and self.has_two_pairs:
+                return self
 
         for _ in range(other):
             self.incr()
