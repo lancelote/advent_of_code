@@ -11,7 +11,7 @@ from src.year2015.day11b import solve
     (
         ("aahzzzzz", "aajaaaaa"),
         ("heqaabcb", "heqaabcc"),
-    )
+    ),
 )
 def test_increment(line, expected):
     num = Number.from_line(line)
