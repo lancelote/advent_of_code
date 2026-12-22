@@ -1,6 +1,5 @@
 """2015 - Day 11 Part 2: Corporate Policy."""
 
-import itertools
 from dataclasses import dataclass
 from string import ascii_lowercase
 from typing import Any
@@ -19,11 +18,11 @@ class Number:
     def from_line(cls, line: str) -> Self:
         return cls([TO_INT[x] for x in line][::-1])
 
-    def incr(self) -> None:
-        # TODO: what if first 6 chars has no pair
-        # TODO: what if the first 7 chars has no straight
+    def incr(self, start_idx: int = 0) -> None:
+        for digit_idx in range(start_idx):
+            self.digits[digit_idx] = 0
 
-        digit_idx = 0
+        digit_idx = start_idx
         carry_over = 1
 
         while carry_over and digit_idx < len(self.digits):
@@ -40,7 +39,7 @@ class Number:
             self.digits.append(1)
 
     def rotate_banned(self):
-        for digit_idx in range(len(self.digits), -1, -1):
+        for digit_idx in range(len(self.digits) - 1, -1, -1):
             digit = self.digits[digit_idx]
 
             if digit in BANNED:
@@ -50,22 +49,32 @@ class Number:
                 return
 
     @property
-    def has_banned(self) -> bool:
-        for x in self.digits:
-            if x in BANNED:
-                return True
-        return False
-
-    @property
     def has_two_pairs(self) -> bool:
         seen_pair = -1
 
-        for a, b in itertools.pairwise(self.digits):
+        for i in range(7):
+            a = self.digits[i]
+            b = self.digits[i + 1]
+
             if a == b:
                 if seen_pair != -1 and a != seen_pair:
                     return True
                 seen_pair = a
 
+        return False
+
+    @property
+    def has_pair_in_six_most_significant(self):
+        for i in range(7, 2, -1):
+            if self.digits[i] == self.digits[i - 1]:
+                return True
+        return False
+
+    @property
+    def has_banned(self) -> bool:
+        for x in self.digits:
+            if x in BANNED:
+                return True
         return False
 
     @property
@@ -88,13 +97,20 @@ class Number:
 
         if self.has_banned:
             self.rotate_banned()
-            if self.has_straight and self.has_two_pairs:
-                return self
 
-        for _ in range(other):
-            self.incr()
-            while not self.has_straight or not self.has_two_pairs:
+            if self.has_two_pairs and self.has_straight:
+                other -= 1
+
+        while other != 0:
+            if not self.has_pair_in_six_most_significant:
+                self.incr(start_idx=2)
+            elif not self.has_straight:  # TODO: better check
+                self.incr()  # TODO: select start index
+            else:
                 self.incr()
+
+            if self.has_two_pairs and self.has_straight:
+                other -= 1
 
         return self
 
