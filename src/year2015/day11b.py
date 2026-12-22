@@ -104,8 +104,8 @@ class Number:
         while other != 0:
             if not self.has_pair_in_six_most_significant:
                 self.incr(start_idx=2)
-            elif not self.has_straight:  # TODO: better check
-                self.incr()  # TODO: select start index
+            elif not self.has_straight and self.digits[2] + 1 != self.digits[1]:
+                self.incr(start_idx=1)
             else:
                 self.incr()
 
