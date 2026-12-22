@@ -95,7 +95,7 @@ def is_rotation_needed(matrix: Matrix, triangle: Triangle) -> bool:
     return ax0 - bx0 != ax1 - bx1 or ax0 - cx0 != ax1 - cx1
 
 
-def rotate(matrix: Matrix) -> Matrix:
+def transpose(matrix: Matrix) -> Matrix:
     n_rows = len(matrix)
     n_cols = len(matrix[0])
 
@@ -121,7 +121,7 @@ def solve(
     matrix = reconstruct_matrix(connections)
 
     if is_rotation_needed(matrix, triangle):
-        matrix = rotate(matrix)
+        matrix = transpose(matrix)
 
     x, y = triangulate(light_id, matrix, triangle)
     return x * 100 + y
