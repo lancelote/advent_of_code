@@ -11,61 +11,17 @@ DEFAULT_TRIANGLE: Triangle = frozendict({1: (47, 30), 2: (29, 59), 3: (56, 35)})
 
 
 def triangulate(light: int, matrix: Matrix, triangle: Triangle) -> tuple[int, int]:
-    y0, x0 = get_coordinates_by_id(light, matrix)
-    y1, x1 = 0, 0
+    a, _, _ = triangle.keys()
 
-    a, b, c = triangle.keys()
-
-    ay0, ax0 = get_coordinates_by_id(a, matrix)
-    by0, bx0 = get_coordinates_by_id(b, matrix)
-    cy0, cx0 = get_coordinates_by_id(c, matrix)
-
+    ax0, ay0 = get_coordinates_by_id(a, matrix)
     ax1, ay1 = triangle[a]
-    bx1, by1 = triangle[b]
-    cx1, cy1 = triangle[c]
 
-    order_x0 = [
-        i for _, i in sorted([(ax0, 1), (bx0, 2), (cx0, 3)], key=lambda x: x[0])
-    ]
-    order_y0 = [
-        i for _, i in sorted([(ay0, 1), (by0, 2), (cy0, 3)], key=lambda x: x[0])
-    ]
+    x0, y0 = get_coordinates_by_id(light, matrix)
 
-    order_x1 = [
-        i for _, i in sorted([(ax1, 1), (bx1, 2), (cx1, 3)], key=lambda x: x[0])
-    ]
-    order_y1 = [
-        i for _, i in sorted([(ay1, 1), (by1, 2), (cy1, 3)], key=lambda x: x[0])
-    ]
-
-    if order_x0 == order_x1:
-        x1 = ax1 - (ax0 - x0)
-    elif order_x0 == order_x1[::-1]:
-        x1 = ax1 + (ax0 - x0)
-    elif order_x0 == order_y1:
-        y1 = ay1 - (ax0 - x0)
-    elif order_x0 == order_y1[::-1]:
-        y1 = ay1 + (ax0 - x0)
-    else:
-        raise ValueError("no matching axis for X0")
-
-    if order_y0 == order_y1:
-        y1 = ay1 - (ay0 - y0)
-    elif order_y0 == order_y1[::-1]:
-        y1 = ay1 + (ay0 - y0)
-    elif order_y0 == order_x1:
-        x1 = ax1 - (ay0 - y0)
-    elif order_y0 == order_x1[::-1]:
-        x1 = ax1 - (ay0 - y0)
-    else:
-        raise ValueError("no matching axis for Y0")
-
-    return x1, y1
+    return x0 - ax0 + ax1, y0 - ay0 + ay1
 
 
-def reconstruct_matrix(
-    connections: dict[int, set[int]],
-) -> Matrix:
+def reconstruct_matrix(connections: dict[int, set[int]]) -> Matrix:
     def is_corner(light: int) -> bool:
         return len(connections[light]) == 2
 
@@ -73,7 +29,7 @@ def reconstruct_matrix(
         return is_corner(light) or len(connections[light]) == 3
 
     matrix: Matrix = []
-    corner = get_random_corner(connections)
+    corner = get_random_corner(connections)  # TODO: take into account this random call
     seen = {corner}
 
     # re-construct first row - pick orientation randomly
@@ -114,11 +70,46 @@ def reconstruct_matrix(
 
 
 def get_coordinates_by_id(light_id: int, matrix: Matrix) -> tuple[int, int]:
+    n_rows = len(matrix)
+    n_cols = len(matrix[0])
+
     for r, row in enumerate(matrix):
         for c, light in enumerate(row):
             if light == light_id:
-                return r, c
+                return n_cols - c - 1, n_rows - r - 1
+
     raise ValueError("cannot find the light")
+
+
+def is_rotation_needed(matrix: Matrix, triangle: Triangle) -> bool:
+    a, b, c = triangle.keys()
+
+    ax0, ay0 = get_coordinates_by_id(a, matrix)
+    bx0, by0 = get_coordinates_by_id(b, matrix)
+    cx0, cy0 = get_coordinates_by_id(c, matrix)
+
+    ax1, ay1 = triangle[a]
+    bx1, by1 = triangle[b]
+    cx1, cy1 = triangle[c]
+
+    return ax0 - bx0 != ax1 - bx1 or ax0 - cx0 != ax1 - cx1
+
+
+def rotate(matrix: Matrix) -> Matrix:
+    n_rows = len(matrix)
+    n_cols = len(matrix[0])
+
+    new_matrix: Matrix = []
+
+    for c in range(n_cols):
+        new_row: list[int] = []
+
+        for r in range(n_rows):
+            new_row.append(matrix[r][c])
+
+        new_matrix.append(new_row)
+
+    return new_matrix
 
 
 def solve(
@@ -128,5 +119,9 @@ def solve(
 ) -> int:
     connections = build_connections_dict(task)
     matrix = reconstruct_matrix(connections)
+
+    if is_rotation_needed(matrix, triangle):
+        matrix = rotate(matrix)
+
     x, y = triangulate(light_id, matrix, triangle)
     return x * 100 + y
