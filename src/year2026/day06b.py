@@ -29,7 +29,7 @@ def reconstruct_matrix(connections: dict[int, set[int]]) -> Matrix:
         return is_corner(light) or len(connections[light]) == 3
 
     matrix: Matrix = []
-    corner = get_random_corner(connections)  # TODO: take into account this random call
+    corner = get_random_corner(connections)
     seen = {corner}
 
     # re-construct first row - pick orientation randomly
@@ -71,17 +71,16 @@ def reconstruct_matrix(connections: dict[int, set[int]]) -> Matrix:
 
 def get_coordinates_by_id(light_id: int, matrix: Matrix) -> tuple[int, int]:
     n_rows = len(matrix)
-    n_cols = len(matrix[0])
 
     for r, row in enumerate(matrix):
         for c, light in enumerate(row):
             if light == light_id:
-                return n_cols - c - 1, n_rows - r - 1
+                return c, n_rows - r - 1
 
     raise ValueError("cannot find the light")
 
 
-def is_rotation_needed(matrix: Matrix, triangle: Triangle) -> bool:
+def is_transpose_needed(matrix: Matrix, triangle: Triangle) -> bool:
     a, b, c = triangle.keys()
 
     ax0, ay0 = get_coordinates_by_id(a, matrix)
@@ -92,7 +91,35 @@ def is_rotation_needed(matrix: Matrix, triangle: Triangle) -> bool:
     bx1, by1 = triangle[b]
     cx1, cy1 = triangle[c]
 
-    return ax0 - bx0 != ax1 - bx1 or ax0 - cx0 != ax1 - cx1
+    return (
+        ax0 - bx0 == by1 - ay1
+        and ax0 - cx0 == cy1 - ay1
+        and bx0 - cx0 == cy1 - by1
+        and ay0 - by0 == bx1 - ax1
+        and ay0 - cy0 == cx1 - ax1
+        and by0 - cy0 == cx1 - bx1
+    )
+
+
+def is_correctly_positioned(matrix: Matrix, triangle: Triangle) -> bool:
+    a, b, c = triangle.keys()
+
+    ax0, ay0 = get_coordinates_by_id(a, matrix)
+    bx0, by0 = get_coordinates_by_id(b, matrix)
+    cx0, cy0 = get_coordinates_by_id(c, matrix)
+
+    ax1, ay1 = triangle[a]
+    bx1, by1 = triangle[b]
+    cx1, cy1 = triangle[c]
+
+    return (
+        ax0 - bx0 == ax1 - bx1
+        and ax0 - cx0 == ax1 - cx1
+        and bx0 - cx0 == bx1 - cx1
+        and ay0 - by0 == ay1 - by1
+        and ay0 - cy0 == ay1 - cy1
+        and by0 - cy0 == by1 - cy1
+    )
 
 
 def transpose(matrix: Matrix) -> Matrix:
@@ -112,6 +139,20 @@ def transpose(matrix: Matrix) -> Matrix:
     return new_matrix
 
 
+def rotate(matrix: Matrix) -> Matrix:
+    n_rows = len(matrix)
+    n_cols = len(matrix[0])
+
+    new_matrix: Matrix = [[0] * n_rows for _ in range(n_cols)]
+
+    for r in range(n_rows):
+        for c in range(n_cols):
+            x = matrix[r][c]
+            new_matrix[c][n_rows - r - 1] = x
+
+    return new_matrix
+
+
 def solve(
     task: str,
     light_id: int = DEFAULT_LIGHT_ID,
@@ -120,8 +161,11 @@ def solve(
     connections = build_connections_dict(task)
     matrix = reconstruct_matrix(connections)
 
-    if is_rotation_needed(matrix, triangle):
-        matrix = transpose(matrix)
+    while not is_correctly_positioned(matrix, triangle):
+        if is_transpose_needed(matrix, triangle):
+            matrix = transpose(matrix)
+        else:
+            matrix = rotate(matrix)
 
     x, y = triangulate(light_id, matrix, triangle)
     return x * 100 + y
