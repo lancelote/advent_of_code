@@ -161,11 +161,17 @@ def solve(
     connections = build_connections_dict(task)
     matrix = reconstruct_matrix(connections)
 
-    while not is_correctly_positioned(matrix, triangle):
+    for _ in range(4):
+        if is_correctly_positioned(matrix, triangle):
+            break
+
         if is_transpose_needed(matrix, triangle):
             matrix = transpose(matrix)
         else:
             matrix = rotate(matrix)
+
+    if not is_correctly_positioned(matrix, triangle):
+        raise ValueError("cannot correctly position the matrix")
 
     x, y = triangulate(light_id, matrix, triangle)
     return x * 100 + y
